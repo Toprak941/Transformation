@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB 8 interaktiv – Transformationen</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wie ein gutes Arbeitsblatt – klare Aufträge, sofortige Rückmeldung, ruhig.
+   IDEA: das bekannte AB 8 als Blatt auf dem iPad: Kopfzeile TO | Thema | AB 8, Aufgaben in Kästen.
+   PICTURE: Koordinatensysteme auf Karopapier, in denen man tippt und zieht.
+   COLOUR and TYPE: Oxford-Blau für Struktur, Magenta für Auswahl, Grün/Rot für richtig/falsch; Red Hat.
+   LAYOUT: eine Spalte wie ein Blatt, oben fixierte Punkteleiste, Auswertung am Ende. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9edf5,#070f26);--paper:light-dark(#fff,#0f1d3d);--ink:light-dark(#0b1f4b,#e8edf8);
+ --soft:light-dark(#56637f,#9fb0d3);--line:light-dark(#d5dcec,#26365e);--grid:light-dark(#e7ecf6,#17284d);
+ --blue:light-dark(#1d5fd1,#6ea2ff);--mag:#e0115f;--ok:light-dark(#0d7a4f,#3fd39a);--okbg:light-dark(#e5f6ed,#0c2e22);
+ --bad:light-dark(#c2183f,#ff7a9c);--badbg:light-dark(#fdecf1,#3a1020);--ghost:light-dark(#9aa6bf,#5d6d91);--band:#0b1f4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Red Hat Text",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:10px max(4vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar b{font-family:"Red Hat Display";font-size:17px}
+.prog{flex:1 1 180px;height:10px;background:#2c4270;border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--mag);transition:width .4s}
+.sheet{max-width:920px;margin:18px auto 60px;padding:0 max(3vw,12px);display:grid;gap:18px}
+.head{display:grid;grid-template-columns:5em minmax(0,1fr) 5em;border:2px solid var(--ink);background:var(--paper);border-radius:4px;text-align:center;font-weight:700}
+.head div{padding:10px 6px}.head div+div{border-left:2px solid var(--ink)}
+.name{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:12px 16px;border:1px solid var(--line)}
+.name input{flex:1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px)}
+.card>h2{font-size:24px;margin-bottom:6px}
+.card>p{margin:6px 0 14px}
+.tag{display:inline-block;font:700 13px "Red Hat Text",system-ui,sans-serif;color:var(--mag);margin-bottom:4px}
+input,select{font:500 17px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.b{font:700 16px "Red Hat Text",system-ui,sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 18px;min-height:46px;cursor:pointer}
+.b.pri{background:var(--band);border-color:var(--band);color:#fff}
+.b.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{margin-top:12px;border-radius:10px;padding:10px 14px;font-weight:500}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}
+sup{font-size:.68em}
+/* Aufgabe 1 */
+.match{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:16px;align-items:start}
+.terms{display:grid;gap:10px}
+.term{font:700 18px "Red Hat Display",system-ui,sans-serif;text-align:left;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:52px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.term>span:first-child{white-space:nowrap}
+.term .lab{font:700 14px "Red Hat Text",system-ui,sans-serif;color:#fff;background:var(--blue);border-radius:999px;padding:2px 10px}
+.term.sel{border-color:var(--mag);box-shadow:0 0 0 3px color-mix(in srgb,var(--mag) 25%,transparent)}
+.graphs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gc{border:2px solid var(--line);border-radius:12px;padding:6px;background:var(--paper);cursor:pointer;position:relative;color:var(--ink)}
+.gc svg{width:100%;display:block}
+.gc .L{position:absolute;top:8px;left:12px;font:700 18px "Red Hat Display",system-ui,sans-serif}
+.gc.used{border-color:var(--blue)}
+.ok{}.term.right,.gc.right{border-color:var(--ok);background:var(--okbg)}
+.term.wrong,.gc.wrong{border-color:var(--bad);background:var(--badbg)}
+/* Aufgabe 2 */
+.item{border-top:1px dashed var(--line);padding:14px 0}
+.item:first-of-type{border-top:0}
+.item h3{font-size:19px;margin-bottom:8px}
+.item h3 span{color:var(--soft);font-weight:600;margin-right:8px}
+.step{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.step select{flex:1 1 220px}
+.step input{width:5.5em}
+.mark{font-weight:700;margin-left:6px}
+.form{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 20px "Red Hat Display",system-ui,sans-serif;margin:8px 0}
+.form input{width:4.2em;text-align:center;font-weight:700}
+.form select{font-weight:700}
+.hint{color:var(--soft);font-size:15px}
+/* Aufgabe 3 */
+.plotbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.plot{width:100%;aspect-ratio:1/1;touch-action:none;display:block;border-radius:10px;border:1px solid var(--line)}
+.say{font:700 clamp(22px,3vw,28px) "Red Hat Display",system-ui,sans-serif;color:var(--mag);margin:6px 0}
+.now{font:700 20px "Red Hat Display",system-ui,sans-serif;color:var(--blue)}
+.ctrl label{display:grid;grid-template-columns:2em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;margin:8px 0}
+input[type=range]{accent-color:var(--mag);padding:0;border:0;min-height:36px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-width:46px}
+.tabs button.r{border-color:var(--ok);background:var(--okbg)}
+.tabs button.f{border-color:var(--bad);background:var(--badbg)}
+/* Auswertung */
+.res table{width:100%;border-collapse:collapse;margin:10px 0}
+.res td,.res th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.res td:last-child,.res th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font:700 clamp(34px,6vw,48px) "Red Hat Display",system-ui,sans-serif;color:var(--mag)}
+@media(max-width:720px){.match,.plotbox{grid-template-columns:minmax(0,1fr)}.graphs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar"><b>AB 8 interaktiv</b><div class="prog" aria-hidden="true"><i id="pg"></i></div><span id="pts">0 von 19 Punkten</span></div>
+<div class="sheet">
+  <div class="head"><div>TO</div><div>Verschieben, Strecken, Spiegeln</div><div>AB 8</div></div>
+  <label class="name"><b>Name:</b><input id="nm" type="text" autocomplete="off" placeholder="Vor- und Nachname"></label>
+
+  <section class="card" id="a1">
+    <span class="tag">Aufgabentyp 1 · Zuordnen</span>
+    <h2>Aufgabe 1: Welcher Term gehört zu welchem Graphen?</h2>
+    <p>Tippen Sie zuerst auf einen Funktionsterm und danach auf den passenden Graphen. Der gestrichelte Graph ist jeweils die Normalparabel f(x) = x<sup>2</sup>. Zum Ändern einfach neu zuordnen.</p>
+    <div class="match"><div class="terms" id="terms"></div><div class="graphs" id="graphs"></div></div>
+    <div class="row" style="margin-top:14px"><button class="b pri" id="c1">Überprüfen</button><button class="b" id="x1">Zurücksetzen</button></div>
+    <div id="f1"></div>
+  </section>
+
+  <section class="card" id="a2">
+    <span class="tag">Aufgabentyp 2 · Ausfüllen</span>
+    <h2>Aufgabe 2: Transformationen beschreiben und Terme aufstellen</h2>
+    <p><b>a)</b> Erläutern Sie, wie der Graph von g aus dem Graphen von f hervorgeht. Wählen Sie für jeden Schritt die Transformation und tragen Sie die Zahl ein (bei Spiegelungen bleibt das Zahlfeld leer).</p>
+    <div id="desc"></div>
+    <p style="margin-top:18px"><b>b)</b> Stellen Sie den Funktionsterm von g auf. Lassen Sie ein Feld leer, wenn dort nichts steht (vor der Klammer bedeutet leer: Faktor 1; für −1 schreiben Sie „−1“).</p>
+    <div id="terms2"></div>
+    <div class="row" style="margin-top:10px"><button class="b pri" id="c2">Überprüfen</button><button class="b" id="x2">Zurücksetzen</button></div>
+    <div id="f2"></div>
+  </section>
+
+  <section class="card" id="a3">
+    <span class="tag">Aufgabentyp 3 · Graph ziehen</span>
+    <h2>Aufgabe 3: Erzeugen Sie den Graphen von g</h2>
+    <p>Ziehen Sie den blauen Graphen mit dem Finger: Der <b>blaue Punkt</b> verschiebt, der <b>magentafarbene Punkt</b> streckt oder staucht. Mit dem Knopf spiegeln Sie an der x-Achse. Es gibt kein Ziel – Sie müssen den Term selbst „übersetzen“.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="plotbox">
+      <svg class="plot" id="plot" viewBox="0 0 400 400" role="img" aria-label="Koordinatensystem zum Ziehen"></svg>
+      <div>
+        <div class="hint">Gesucht:</div><div class="say" id="goal"></div>
+        <div class="hint" style="margin-top:8px">Ihr Graph:</div><div class="now" id="now"></div>
+        <div class="ctrl" id="ctrl"></div>
+        <div class="row"><button class="b" id="mir">An der x-Achse spiegeln</button><button class="b" id="x3">Zurücksetzen</button></div>
+        <div class="row" style="margin-top:10px"><button class="b pri" id="c3">Überprüfen</button></div>
+        <div id="f3"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card res" id="res">
+    <h2>Auswertung</h2>
+    <p>Überprüfen Sie alle Aufgaben. Machen Sie am Ende einen Screenshot dieser Auswertung und laden Sie ihn in die TaskCard hoch.</p>
+    <div id="rt"></div>
+  </section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=v=>(Math.round(v*100)/100).toString().replace('.',',').replace('-','−');
+const SUP={2:'²',3:'³',4:'⁴'};
+const sup=s=>s.replace(/²/g,'<sup>2</sup>').replace(/³/g,'<sup>3</sup>').replace(/⁴/g,'<sup>4</sup>');
+function termOf(p,n){const c=p.a===1?'':p.a===-1?'−':nf(p.a);const inner=p.d===0?'x'+SUP[n]:`(x ${p.d>0?'−':'+'} ${nf(Math.abs(p.d))})${SUP[n]}`;const e=p.e===0?'':` ${p.e>0?'+':'−'} ${nf(Math.abs(p.e))}`;return `g(x) = ${c}${inner}${e}`}
+const score={a1:0,a2:0,a3:0},MAX={a1:6,a2:9,a3:4};
+function total(){const s=score.a1+score.a2+score.a3,m=19;$('pts').textContent=`${s} von ${m} Punkten`;$('pg').style.width=(100*s/m)+'%';res()}
+function curve(fn,X0,X1,Y0,Y1,W){const k=W/(X1-X0);let d='',pen=false;for(let x=X0-0.3;x<=X1+0.3;x+=(X1-X0)/200){const y=fn(x);if(y>Y1+3||y<Y0-3){pen=false;continue}d+=(pen?'L':'M')+((x-X0)*k).toFixed(1)+' '+((Y1-y)*k).toFixed(1);pen=true}return d}
+function grid(X0,X1,Y0,Y1,W,lab){const k=W/(X1-X0);let h='';for(let x=Math.ceil(X0);x<=X1;x++)h+=`<line x1="${(x-X0)*k}" y1="0" x2="${(x-X0)*k}" y2="${(Y1-Y0)*k}" stroke="var(--grid)"/>`;for(let y=Math.ceil(Y0);y<=Y1;y++)h+=`<line x1="0" y1="${(Y1-y)*k}" x2="${W}" y2="${(Y1-y)*k}" stroke="var(--grid)"/>`;
+ h+=`<line x1="0" y1="${Y1*k}" x2="${W}" y2="${Y1*k}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${-X0*k}" y1="0" x2="${-X0*k}" y2="${(Y1-Y0)*k}" stroke="var(--ink)" stroke-width="1.6"/>`;
+ if(lab){for(let x=Math.ceil(X0);x<X1;x++)if(x)h+=`<text x="${(x-X0)*k}" y="${Y1*k+14}" font-size="11" text-anchor="middle" fill="var(--soft)">${nf(x)}</text>`;for(let y=Math.ceil(Y0);y<Y1;y++)if(y)h+=`<text x="${-X0*k-5}" y="${(Y1-y)*k+4}" font-size="11" text-anchor="end" fill="var(--soft)">${nf(y)}</text>`}
+ return h}
+// ---------------- Aufgabe 1
+const A1=[{p:{a:1,d:0,e:2}},{p:{a:1,d:3,e:0}},{p:{a:2,d:0,e:0}},{p:{a:-1,d:0,e:0}},{p:{a:1,d:-2,e:-1}},{p:{a:-0.5,d:1,e:3}}];
+const gOrder=[1,5,0,4,3,2],L='ABCDEF';
+const m1={};let sel1=null,chk1=false;
+function r1(){
+ $('terms').innerHTML=A1.map((t,i)=>{const g=m1[i];let cl=sel1===i?'sel':'';if(chk1&&g!==undefined)cl=g===gOrder.indexOf(i)?'right':'wrong';return `<button class="term ${cl}" data-i="${i}"><span>${sup(termOf(t.p,2))}</span>${g!==undefined?`<span class="lab">${L[g]}</span>`:''}</button>`}).join('');
+ $('graphs').innerHTML=gOrder.map((ti,gi)=>{const p=A1[ti].p;const used=Object.values(m1).includes(gi);let cl=used?'used':'';
+  if(chk1){const t=Object.keys(m1).find(k=>m1[k]===gi);if(t!==undefined)cl=+t===ti?'right':'wrong'}
+  return `<button class="gc ${cl}" data-g="${gi}" aria-label="Graph ${L[gi]}"><span class="L">${L[gi]}</span><svg viewBox="0 0 180 180">${grid(-4.5,4.5,-4,5,180,false)}<path d="${curve(x=>x*x,-4.5,4.5,-4,5,180)}" fill="none" stroke="var(--ghost)" stroke-width="2" stroke-dasharray="5 4"/><path d="${curve(x=>p.a*(x-p.d)**2+p.e,-4.5,4.5,-4,5,180)}" fill="none" stroke="var(--blue)" stroke-width="3.5"/></svg></button>`}).join('');
+ for(const b of $('terms').querySelectorAll('.term'))b.onclick=()=>{chk1=false;sel1=+b.dataset.i;r1()};
+ for(const b of $('graphs').querySelectorAll('.gc'))b.onclick=()=>{if(sel1===null){$('f1').innerHTML='<div class="fb bad">Tippen Sie zuerst auf einen Term.</div>';return}chk1=false;const g=+b.dataset.g;for(const k in m1)if(m1[k]===g)delete m1[k];m1[sel1]=g;sel1=null;$('f1').innerHTML='';r1()};
+}
+$('c1').onclick=()=>{chk1=true;let r=0;for(let i=0;i<6;i++)if(m1[i]===gOrder.indexOf(i))r++;score.a1=r;r1();$('f1').innerHTML=`<div class="fb ${r===6?'ok':'bad'}">${r} von 6 richtig. ${r===6?'Perfekt!':'Rot markierte Paare stimmen noch nicht – ordnen Sie sie neu zu. Tipp: Lesen Sie zuerst den Scheitelpunkt ab.'}</div>`;total()};
+$('x1').onclick=()=>{for(const k in m1)delete m1[k];sel1=null;chk1=false;score.a1=0;$('f1').innerHTML='';r1();total()};
+// ---------------- Aufgabe 2
+const OPT=[['','– Transformation wählen –'],['r','nach rechts verschieben um'],['l','nach links verschieben um'],['o','nach oben verschieben um'],['u','nach unten verschieben um'],['s','strecken in y-Richtung mit Faktor'],['t','stauchen in y-Richtung mit Faktor'],['x','an der x-Achse spiegeln'],['y','an der y-Achse spiegeln']];
+const D2=[
+ {f:'x³',g:'x³ − 4',sol:['u:4']},
+ {f:'x²',g:'(x + 2)²',sol:['l:2']},
+ {f:'x⁴',g:'−0,5x⁴',sol:['x','t:0.5']},
+ {f:'x³',g:'3(x − 1)³ + 2',sol:['r:1','s:3','o:2']},
+ {f:'x²',g:'−(x − 4)² + 1',sol:['r:4','x','o:1']}
+];
+const T2=[
+ {t:'Die Normalparabel f(x) = x² wird um 3 nach links und um 2 nach unten verschoben.',n:2,p:{a:1,d:-3,e:-2}},
+ {t:'Der Graph von f(x) = x⁴ wird an der x-Achse gespiegelt und um 5 nach oben verschoben.',n:4,p:{a:-1,d:0,e:5}},
+ {t:'Der Graph von f(x) = x³ wird mit dem Faktor 2 gestreckt und um 1 nach rechts verschoben.',n:3,p:{a:2,d:1,e:0}},
+ {t:'Der Graph von f(x) = x² wird an der x-Achse gespiegelt, um 2 nach links und um 3 nach oben verschoben.',n:2,p:{a:-1,d:-2,e:3}}
+];
+const num=s=>{s=(s||'').trim().replace(',','.').replace('−','-');if(s==='')return null;if(s==='-')return -1;const v=Number(s);return isNaN(v)?NaN:v};
+function r2(){
+ $('desc').innerHTML=D2.map((it,i)=>`<div class="item" data-i="${i}"><h3><span>${['i)','ii)','iii)','iv)','v)'][i]}</span>${sup(`f(x) = ${it.f},  g(x) = ${it.g}`)}<span class="mark" id="m2d${i}"></span></h3>`+it.sol.map((_,j)=>`<div class="step"><b>${j+1}.</b><select id="s${i}_${j}" aria-label="Schritt ${j+1}">${OPT.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select><input id="v${i}_${j}" inputmode="decimal" aria-label="Zahl" placeholder="Zahl"></div>`).join('')+`</div>`).join('');
+ $('terms2').innerHTML=T2.map((it,i)=>`<div class="item"><h3><span>${['a)','b)','c)','d)'][i]}</span>${sup(it.t)}<span class="mark" id="m2t${i}"></span></h3><div class="form">g(x) =<input id="ta${i}" inputmode="decimal" aria-label="Faktor a">·(x<select id="tsd${i}" aria-label="Vorzeichen"><option>−</option><option>+</option></select><input id="td${i}" inputmode="decimal" aria-label="Zahl in der Klammer">)<sup>${it.n}</sup><select id="tse${i}" aria-label="Vorzeichen"><option>+</option><option>−</option></select><input id="te${i}" inputmode="decimal" aria-label="Zahl am Ende"></div></div>`).join('');
+ for(const s of document.querySelectorAll('#desc select'))s.onchange=()=>{const v=$(s.id.replace('s','v'));const sp=s.value==='x'||s.value==='y';v.disabled=sp;if(sp)v.value=''};
+}
+$('c2').onclick=()=>{
+ let r=0;
+ D2.forEach((it,i)=>{const got=it.sol.map((_,j)=>{const k=$(`s${i}_${j}`).value;if(k==='x'||k==='y')return k;const v=num($(`v${i}_${j}`).value);return `${k}:${v}`});
+  const ok=[...got].sort().join()===[...it.sol].sort().join();if(ok)r++;
+  $('m2d'+i).innerHTML=ok?'<span style="color:var(--ok)">✓</span>':'<span style="color:var(--bad)">✗</span>'});
+ T2.forEach((it,i)=>{let a=num($('ta'+i).value);if(a===null)a=1;let d=num($('td'+i).value);if(d===null)d=0;if($('tsd'+i).value==='+')d=-d;let e=num($('te'+i).value);if(e===null)e=0;if($('tse'+i).value==='−')e=-e;
+  const ok=Math.abs(a-it.p.a)<1e-9&&Math.abs(d-it.p.d)<1e-9&&Math.abs(e-it.p.e)<1e-9;if(ok)r++;
+  $('m2t'+i).innerHTML=ok?'<span style="color:var(--ok)">✓</span>':'<span style="color:var(--bad)">✗</span>'});
+ score.a2=r;
+ $('f2').innerHTML=`<div class="fb ${r===9?'ok':'bad'}">${r} von 9 richtig. ${r===9?'Super!':'Verbessern Sie die mit ✗ markierten Teile. Tipp: „nach rechts“ heißt Minus in der Klammer, „nach links“ Plus.'}</div>`;total()};
+$('x2').onclick=()=>{r2();score.a2=0;$('f2').innerHTML='';total()};
+// ---------------- Aufgabe 3
+const A3=[{n:3,p:{a:0.5,d:2,e:1}},{n:2,p:{a:1,d:-1,e:-3}},{n:2,p:{a:-2,d:1,e:4}},{n:3,p:{a:-1,d:-2,e:-1}}];
+const X0=-5,X1=5,Y0=-5,Y1=5,W=400,K=W/(X1-X0);
+let ci=0;const st=A3.map(()=>({a:1,d:0,e:0,done:null}));
+const sx=x=>(x-X0)*K,sy=y=>(Y1-y)*K;
+function r3(){
+ const it=A3[ci],s=st[ci],svg=$('plot');
+ $('tabs').innerHTML=A3.map((_,i)=>`<button class="b ${i===ci?'on':''} ${st[i].done===true?'r':st[i].done===false?'f':''}" data-i="${i}">${['a)','b)','c)','d)'][i]}</button>`).join('');
+ for(const b of $('tabs').querySelectorAll('button'))b.onclick=()=>{ci=+b.dataset.i;$('f3').innerHTML='';r3()};
+ let h=grid(X0,X1,Y0,Y1,W,true);
+ h+=`<path d="${curve(x=>x**it.n,X0,X1,Y0,Y1,W)}" fill="none" stroke="var(--ghost)" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+ if(s.done===false)h+=`<path d="${curve(x=>it.p.a*(x-it.p.d)**it.n+it.p.e,X0,X1,Y0,Y1,W)}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+ h+=`<path d="${curve(x=>s.a*(x-s.d)**it.n+s.e,X0,X1,Y0,Y1,W)}" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>`;
+ h+=`<circle id="hv" cx="${sx(s.d)}" cy="${sy(s.e)}" r="13" fill="var(--blue)" stroke="var(--paper)" stroke-width="3"/>`;
+ h+=`<circle id="ha" cx="${sx(s.d+1)}" cy="${sy(s.e+s.a)}" r="13" fill="var(--mag)" stroke="var(--paper)" stroke-width="3"/>`;
+ svg.innerHTML=h;
+ $('goal').innerHTML=sup(termOf(it.p,it.n))+`<div class="hint" style="font:500 15px 'Red Hat Text',sans-serif">Ausgangsfunktion f(x) = ${sup('x'+SUP[it.n])} (gestrichelt)</div>`;
+ $('now').innerHTML=sup(termOf(s,it.n));
+ $('ctrl').innerHTML=[['d',-4,4,0.5],['a',-3,3,0.5],['e',-4,4,0.5]].map(([k,mi,ma,stp])=>`<label>${k}<input type="range" id="q${k}" min="${mi}" max="${ma}" step="${stp}" value="${s[k]}"><output>${nf(s[k])}</output></label>`).join('');
+ for(const k of ['d','a','e'])$('q'+k).oninput=ev=>{let v=+ev.target.value;if(k==='a'&&v===0)v=s.a>0?0.5:-0.5;s[k]=v;s.done=s.done===true?true:null;r3()};
+ $('mir').classList.toggle('on',s.a<0);
+}
+let drag=null;const plot=$('plot');
+const mp=ev=>{const p=plot.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(plot.getScreenCTM().inverse());return{x:q.x/K+X0,y:Y1-q.y/K}};
+const sn=(v,s)=>Math.round(v/s)*s;
+plot.addEventListener('pointerdown',ev=>{const s=st[ci];const m=mp(ev);
+ if(ev.target.id==='ha')drag={m:'a'};else drag={m:'v',x:m.x,y:m.y,d:s.d,e:s.e};
+ plot.setPointerCapture(ev.pointerId);ev.preventDefault()});
+plot.addEventListener('pointermove',ev=>{if(!drag)return;const s=st[ci],m=mp(ev);
+ if(drag.m==='a'){let v=sn(m.y-s.e,0.5);v=Math.max(-3,Math.min(3,v));if(v===0)v=s.a>0?0.5:-0.5;s.a=v}
+ else{s.d=Math.max(-4,Math.min(4,sn(drag.d+m.x-drag.x,0.5)));s.e=Math.max(-4,Math.min(4,sn(drag.e+m.y-drag.y,0.5)))}
+ if(s.done!==true)s.done=null;r3()});
+const end=()=>{drag=null};plot.addEventListener('pointerup',end);plot.addEventListener('pointercancel',end);
+$('mir').onclick=()=>{st[ci].a=-st[ci].a;if(st[ci].done!==true)st[ci].done=null;r3()};
+$('x3').onclick=()=>{Object.assign(st[ci],{a:1,d:0,e:0});if(st[ci].done!==true)st[ci].done=null;$('f3').innerHTML='';r3()};
+$('c3').onclick=()=>{const s=st[ci],p=A3[ci].p;const ok=s.a===p.a&&s.d===p.d&&s.e===p.e;
+ if(ok)s.done=true;else if(s.done!==true)s.done=false;
+ score.a3=st.filter(x=>x.done===true).length;
+ const tips=[];if(s.d!==p.d)tips.push('Prüfen Sie die Verschiebung nach links/rechts (Zahl in der Klammer, Vorzeichen umdrehen!).');if(Math.abs(s.a)!==Math.abs(p.a))tips.push('Der Faktor vor der Klammer stimmt noch nicht.');if(Math.sign(s.a)!==Math.sign(p.a))tips.push('Denken Sie an die Spiegelung (Minus vor dem Term).');if(s.e!==p.e)tips.push('Prüfen Sie die Verschiebung nach oben/unten.');
+ $('f3').innerHTML=ok?`<div class="fb ok">Richtig! ${ci<3?'Weiter mit '+['b)','c)','d)'][ci]+'.':''}</div>`:`<div class="fb bad">Noch nicht richtig. ${tips.join(' ')} Grün gepunktet sehen Sie jetzt den gesuchten Graphen – ziehen Sie Ihren Graphen darauf und prüfen Sie erneut.</div>`;
+ r3();total()};
+// ---------------- Auswertung
+function res(){
+ const nm=$('nm').value.trim();const s=score.a1+score.a2+score.a3;
+ $('rt').innerHTML=`${nm?`<p><b>${nm.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b></p>`:''}<table><thead><tr><th>Aufgabe</th><th>Punkte</th></tr></thead><tbody>
+ <tr><td>1 · Zuordnen</td><td>${score.a1} / 6</td></tr><tr><td>2 · Beschreiben und Terme aufstellen</td><td>${score.a2} / 9</td></tr><tr><td>3 · Graph ziehen</td><td>${score.a3} / 4</td></tr></tbody></table>
+ <div class="big">${s} / 19</div><p>${s===19?'Hervorragend – alles richtig!':s>=14?'Gut gemacht! Schauen Sie sich die Fehler noch einmal an.':'Wiederholen Sie die Regeln im Infokasten von AB 8 und verbessern Sie die markierten Aufgaben.'}</p>`}
+$('nm').oninput=res;
+r1();r2();r3();total();
+}
+</script>
+</body>
+</html>
